@@ -76,9 +76,12 @@ def publish(call):
     welcome = find("welcome", 0)
     if not community or not welcome or welcome.get("parent_id") != find("start here", 4)["id"]:
         raise ValueError("Check server layout")
+    engineering = find("engineering", 4) or community
+    def parent_for(name):
+        return engineering if name in ("contributors","breakthroughs") else community
     targets = {name: find(name, 0) for name in PAGES}
     for name, ch in targets.items():
-        if ch and (ch.get("parent_id") != community["id"] or ch.get("topic") != PAGES[name][0]):
+        if ch and (ch.get("parent_id") != parent_for(name)["id"] or ch.get("topic") != PAGES[name][0]):
             raise ValueError("Existing channel needs review: " + name)
 
     def post(ch, text, previous=None):
@@ -106,15 +109,17 @@ def publish(call):
     guide = ["**Find your way around RoundPlay**", "Tap a channel to join in or open its first post."]
     for name, (topic, intro, summary) in PAGES.items():
         ch = targets[name] or call(BASE + "/channels", dict(type=0, name=name,
-            parent_id=community["id"], topic=topic))
+            parent_id=parent_for(name)["id"], topic=topic))
         targets[name] = ch
-        if ch["topic"] != topic or ch["parent_id"] != community["id"]:
+        if ch["topic"] != topic or ch["parent_id"] != parent_for(name)["id"]:
             raise ValueError("Channel verification failed")
         if name == "breakthroughs":
             intro = intro.format(discussion="<#" + targets["discussion"]["id"] + ">")
         link = post(ch, intro)
         guide.append("<#" + ch["id"] + "> · " + summary + " [First post](" + link + ")")
     previous = [line for line in guide if not line.startswith("<#" + targets["contributors"]["id"] + ">")]
+    if find("help desk", 4):
+        return  # The full directory is maintained by layout.py.
     post(welcome, "\n\n".join(guide), "\n\n".join(previous))
 
 

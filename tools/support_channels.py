@@ -46,7 +46,7 @@ def configure(call):
     mod, = [r["id"] for r in roles if r["name"] == "Moderator" and not r["managed"]]
     default = int(next(r["permissions"] for r in roles if r["id"] == GUILD))
     channels = call(PATH)
-    parent = find(channels, "Testing", 4)
+    parent = find(channels, "Help Desk", 4) or find(channels, "Testing", 4)
     if not parent or parent["permission_overwrites"]:
         raise ValueError("Review category permissions")
     kind = 15 if forum else 0

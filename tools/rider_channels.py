@@ -49,6 +49,8 @@ def publish(call):
            (int(o["allow"]) | int(o["deny"])) & ~WRITE for o in car["permission_overwrites"]):
         raise ValueError("Review nonstandard permissions")
     for name in (BIKES, QA):
+        if name == QA and find(channels, "Help Desk", 4):
+            parent = find(channels, "Help Desk", 4)["id"]
         existing = find(channels, name)
         if existing and existing["parent_id"] != parent:
             raise ValueError("Check existing category")

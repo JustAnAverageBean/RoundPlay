@@ -12,14 +12,14 @@ SLOW = {"breakthroughs": 30, "bench-testing": 15, "bug-reports": 30,
 NEW = {
     "member-renders": ("Design", "Post your own RoundPlay mockups here. Share the change you made and the feedback you want."),
     "updates": ("Start Here", "Follow RoundPlay development, demo revisions and test results. Major releases go in #announcements."),
-    "got-an-idea": ("Community", "Pitch a new feature here. Use #suggestions for tweaks to things already in the demos."),
+    "got-an-idea": ("Design", "Pitch a new feature here. Use #suggestions for tweaks to things already in the demos."),
 }
 OPEN = {"general", "introductions", "suggestions", "hardware", "software", "what-motorcycle-do-you-ride", "q-and-a",
         "ride-command", "interface", "just-chatting", "discussion", "contributors", "waffles-vs-pancakes"}
 
 
 def find(channels, name, kind=0):
-    matches = [c for c in channels if c["name"] == name and c["type"] == kind]
+    matches = [c for c in channels if c["name"] == name and (c["type"] == kind or (kind == 0 and name == "announcements" and c["type"] == 5))]
     if len(matches) > 1:
         raise ValueError("Ambiguous channel")
     return matches[0] if matches else None
@@ -124,6 +124,8 @@ Share feedback in """ + ref("discussion") + " or your own design in " + ref("mem
             " or pitch a feature in " + ref("got-an-idea") + ".",
     }
     for name, content in posts.items():
+        if name == "welcome" and find(channels, "Help Desk", 4):
+            continue
         path = "/channels/" + find(channels,name)["id"] + "/messages"
         prior = call(path + "?limit=100")
         msg = next((m for m in prior if m["author"]["id"] == bot and m.get("content") == content), None)
