@@ -88,7 +88,7 @@ def organize(call):
             ch=byname[name]
             entry=dict(id=ch["id"],position=names.index(name))
             if ch.get("parent_id") != parent:
-                entry.update(parent_id=parent,lock_permissions=False)
+                call("/channels/"+ch["id"],dict(parent_id=parent),method="PATCH")
             changes.append(entry)
     call(PATH,changes,method="PATCH")
     ensure_last(call)
