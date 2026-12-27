@@ -10,9 +10,13 @@ A round motorcycle display concept for riders who want navigation, music and mes
 | ![Midnight map and trip summary](renders/Black-Map.png) | ![Classic launcher and song title](renders/Scout-Lip-Apps.png) |
 | ![Midnight messages and call](renders/Black-Messages.png) | ![Classic player and text](renders/Scout-Lip-Playing.png) |
 
+## Design archive
+
+[Explore all 44 renders and earlier prototypes](archive/README.md) · [Outside inspiration and technical references](archive/REFERENCES.md)
+
 ## Try the preview
 
-Download the repository as a ZIP, extract it and open **index.html** in your browser. Switch themes at the top. No build step or account required.
+[Download the seven demos](https://github.com/JustAnAverageBean/RoundPlay/archive/refs/heads/main.zip), extract the ZIP and open **demos.html** in your browser. See the [demo guide](DEMOS.md) for what to try. No build step or account required.
 
 - Choose Apps, Messages, Now Playing or Map. Each starts with a different lower panel.
 - Swipe the lower panel, tap it or use the left and right arrow keys to cycle through music, trip, text and call information.
@@ -32,6 +36,6 @@ Version 0.1 is an offline design study. The maps, calls, playback and instrument
 
 ## Get involved
 
-Use Issues to share a reproducible bug, design suggestion or measurement. See [contributing](CONTRIBUTING.md) before uploading photos or documents. Browse the [eight renders](renders).
+Use Issues to share a reproducible bug, design suggestion or measurement. See [contributing](CONTRIBUTING.md) before uploading photos or documents. Browse the [eight current renders](renders).
 
 RoundPlay is an independent project. Product names identify the design references and imply no endorsement.

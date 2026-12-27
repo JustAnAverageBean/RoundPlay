@@ -1,0 +1,134 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RoundPlay study • scout-clean</title><body><div id="scout27" class="viz-dotted-background">
+<style>
+#scout27{padding:10px 0 15px;display:grid;justify-items:center;font:14px system-ui;user-select:none}
+#scout27 .case{position:relative;width:min(100%,635px);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 27deg,#090909,#626364 10%,#171719 15%,#030304 32%,#65686c 46%,#131415 54%,#111 62%,#797d80 76%,#171819 81%,#777 88%,#090909);box-shadow:0 5px 10px #0004,inset 0 0 4px #000}
+#scout27 svg{display:block;width:100%;height:100%;overflow:hidden}#scout27 text{fill:#fafcff;font-family:Arial,sans-serif;font-weight:600;text-anchor:middle;font-variant-numeric:tabular-nums}
+#scout27 .case button{position:absolute;background:transparent;color:#f5f8ff;transform:translate(-50%,-50%);border:0;border-radius:30%;padding:0;width:10%;height:10%;min-width:42px;min-height:42px;display:grid;place-items:center}
+#scout27 .case button svg{width:49%;height:49%;filter:drop-shadow(0 0 3px #adbfff66)}
+#scout27 button:active{opacity:.65}
+#scout27 .case .swipe{top:78%;left:50%;width:40%;height:12%;touch-action:pan-y;border-radius:42%}
+#scout27 .case .maparea{top:50%;left:50%;width:57.6%;height:43.2%;border-radius:4%}
+#scout27 .pages{display:flex;gap:4px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+#scout27 .pages button{font:500 14px system-ui;padding:9px 13px;border:none;border-radius:20px;background:light-dark(#e7e9ed,#28292e);color:light-dark(#24252b,#eee);min-height:42px}
+#scout27 .pages button[aria-pressed=true]{background:#bafa68;color:#13220f}
+#scout27 .street text{font-weight:500;font-size:24px;fill:var(--label)}
+#scout27 .case{--land:#0d182d;--block:#1c2a42;--road:#3b4d68;--park:#0d5147;--label:#edf4ff;--water:#0d4063;--route:#199dff;--bright:1}
+#scout27 .day{--land:#edf0e9;--block:#e0e2df;--road:white;--park:#b7ddb8;--label:#263849;--water:#9bdafa;--route:#1477f5}
+#scout27 .lcd{filter:brightness(var(--bright))}
+#scout27 .sr{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+#scout27 .prefs{position:absolute;left:21%;right:21%;top:32%;bottom:32%;display:grid;align-content:center;background:#0c121bf7;border:1px solid #454c54;border-radius:12%;color:white;font-size:clamp(13px,3vw,20px);padding:0 4%;box-shadow:0 4px 24px #0006}
+#scout27 .prefs[hidden]{display:none}
+#scout27 .prefs label{display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:4px}
+#scout27 .prefs label+label{border-top:1px solid #333f50}
+#scout27 .prefs input{appearance:none;width:2.2em;height:1.26em;background:#556072;border-radius:2em;font:inherit;margin:0;padding:.16em}
+#scout27 .prefs input:before{content:"";display:block;background:white;width:.94em;height:.94em;border-radius:50%}
+#scout27 .prefs input:checked{background:#3ba358}
+#scout27 .prefs input:checked:before{transform:translateX(.94em)}
+</style>
+<div class="case" aria-label="Scout Bobber instrument simulator">
+<svg viewBox="0 0 1000 1000" aria-label="Round motorcycle gauge with embedded navigation">
+<defs>
+<linearGradient id="s-face" x2=".45" y2="1"><stop stop-color="#3a3b3b"/><stop offset=".32" stop-color="#141517"/><stop offset=".65" stop-color="#08090a"/><stop offset="1" stop-color="#121214"/></linearGradient>
+<linearGradient id="s-art" x2="0" y2="1"><stop stop-color="#492244"/><stop offset=".65" stop-color="#ff9042"/><stop offset="1" stop-color="#db5236"/></linearGradient>
+<clipPath id="s-circle"><circle cx="360" cy="360" r="360"/></clipPath>
+<pattern id="s-blocks" width="122" height="92" patternUnits="userSpaceOnUse"><path fill="var(--block)" d="M8 9h43v24H8zM61 9h48v38H61zM19 43h32v37H19zM61 57h37v24H61z"/><path stroke="var(--road)" stroke-width="8" d="M0 46V0h122v92H0V46" fill="none"/></pattern>
+</defs>
+<circle cx="500" cy="500" r="491" fill="url(#s-face)" stroke="#030405" stroke-width="5"/>
+<circle cx="500" cy="500" r="366" fill="#030405" stroke="#414346" stroke-width="2"/>
+<text x="500" y="99" style="font:italic bold 62px Georgia;fill:#b9b9ba;letter-spacing:-3px" transform="rotate(-5 500 82)">Indian</text>
+<g id="s-neutral"><text x="918" y="509" style="fill:#39fa56;filter:drop-shadow(0 0 9px #20ff5688)" font-size="54">N</text></g>
+<g id="s-abs" transform="translate(101 591)" stroke="#ffb741" fill="none" stroke-width="3"><circle r="25"/><path d="M-24 -22Q-42 0 -24 22 M24 -22Q42 0 24 22"/><text y="7" font-size="19" style="stroke:none;fill:#ffbf4e">ABS</text></g>
+<svg x="140" y="140" width="720" height="720" viewBox="0 0 720 720" class="lcd">
+<g clip-path="url(#s-circle)">
+<rect width="720" height="720" fill="#040609"/>
+<g id="s-tach"></g>
+<text id="s-speed" x="339" y="128" style="text-anchor:end;font-size:86px;font-weight:750;letter-spacing:-3px">0</text>
+<text id="s-mph" x="398" y="124" font-size="34">MPH</text>
+<g transform="translate(472 102)" fill="none" stroke="#fafafa" stroke-width="3.5"><path d="M0 22h22M4 22V0h14v22M4 10h14m0 3q7 0 7 5t5 0V6l-6-6"/></g>
+<path stroke="#eee" stroke-width="14" stroke-dasharray="10 3" d="M512 116h50"/><path stroke="#515864" stroke-width="14" d="M564 116h10"/>
+<text id="s-gear" x="185" y="126" font-size="22" style="fill:#b5c3d0">GEAR N</text>
+<clipPath id="s-mapbox"><rect y="144" width="720" height="432"/></clipPath><g class="street" clip-path="url(#s-mapbox)">
+<rect y="144" width="720" height="432" fill="var(--land)"/>
+<g transform="rotate(-12 360 360)">
+<rect x="-90" y="80" width="900" height="580" fill="url(#s-blocks)"/>
+<path fill="var(--park)" d="M10 290H116V454H10zM494 376h109v76h-109zM250 465h110v80H250zM379 108h207v62H379z"/>
+<path d="M610 44Q565 252 680 364T728 682H869V44Z" fill="var(--water)"/>
+<path d="M-60 466Q89 482 167 442T309 421L844 470M190 85L123 635" stroke="var(--road)" stroke-width="15" fill="none"/>
+</g>
+<path d="M-4 307H740M360 144V576M0 518L720 471" fill="none" stroke="var(--road)" stroke-width="18"/>
+<path d="M360 576V338Q360 307 391 307H557" fill="none" stroke="#08489b" stroke-width="28"/>
+<path d="M360 576V338Q360 307 391 307H557" fill="none" stroke="var(--route)" stroke-width="17"/>
+<path d="M553 285l32 22-32 22z" fill="var(--route)"/>
+<text x="204" y="289">W Lake St</text><text x="496" y="465">Maple Ave</text><text transform="translate(330 391) rotate(-90)">N Oak Ave</text>
+<text x="504" y="359">Pine St</text>
+<text x="132" y="553" style="font-weight:bold">Google</text>
+<circle cx="360" cy="450" r="34" fill="#0559b9" opacity=".35"/><circle cx="360" cy="450" r="26" fill="#1079ff" stroke="white" stroke-width="3"/>
+<path d="M360 430l16 34-16-7-16 7z" fill="white"/>
+</g>
+<g id="s-turn"><rect x="189" y="159" width="342" height="97" rx="24" fill="#006347" stroke="#47c698" stroke-width="2"/>
+<path d="M232 228v-24q0-10 10-10h31m-14-14 15 14-15 14" fill="none" stroke="white" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="404" y="202" font-size="42">0.4 mi</text><text x="404" y="238" font-size="28">W Lake St</text></g>
+<g id="s-dock" visibility="hidden"><rect x="72" y="144" width="576" height="432" fill="#01050b" opacity=".77"/><text x="360" y="309" font-size="29">Quick access</text><path d="M128 387Q360 510 592 387" fill="none" stroke="#252c3b" stroke-width="114" stroke-linecap="round"/></g>
+<path d="M71 576h578" stroke="#8593a3" stroke-width="2"/>
+<g id="s-content"></g><g id="s-dots"></g>
+</g></svg></svg>
+<button class="maparea" aria-label="Show or hide quick access"></button>
+<button class="swipe" aria-label="Next information page"></button>
+<button data-k="back" style="left:22%;top:78%" aria-label="Previous page or close tray"><svg viewBox="0 0 52 52"><path d="M14 9L5 18l9 9M6 18h27a12 12 0 0 1 0 24H17" stroke="currentColor" fill="none" stroke-width="5" stroke-linecap="round"/></svg></button>
+<button data-k="tray" style="left:39%;top:90%" aria-label="App tray"><svg viewBox="0 0 52 52"><path d="M4 8h33v25H4zM42 18h6v26H15v-6" stroke="currentColor" stroke-width="5" fill="none"/></svg></button>
+<button data-k="theme" style="left:61%;top:90%" aria-label="Display settings" aria-expanded="false"><svg viewBox="0 0 52 52"><path d="M4 11h44M4 26h44M4 41h44" stroke="currentColor" stroke-width="5"/><g fill="currentColor" stroke="#101114" stroke-width="2"><circle cx="16" cy="11" r="7"/><circle cx="35" cy="26" r="7"/><circle cx="20" cy="41" r="7"/></g></svg></button>
+<button data-k="next" style="left:78%;top:78%" aria-label="Next page"><svg viewBox="0 0 52 52"><path d="M17 6l19 20-19 20" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg></button>
+</div>
+<div class="pages"></div><div class="sr" aria-live="polite"></div>
+<script>
+(()=>{
+const root=document.getElementById('scout27'),q=s=>root.querySelector(s),el=s=>q('#s-'+s),dial=q('.case'),names=['Music','Trip','Text','Call'];
+let settings=false,st={gear:false,page:1,day:false,active:true,trip:true,speed:0},dock=false,start=null,moved=false;
+const txt=(x,y,size,str,color='#fff')=>`<text x="${x}" y="${y}" font-size="${size}" style="fill:${color}">${str}</text>`;
+const art='<rect x="183" y="591" width="74" height="74" rx="12" fill="url(#s-art)"/><circle cx="224" cy="625" r="14" fill="#ffdf99"/><path d="M183 643l21-18 24 18 15-11 14 8v15q0 10-10 10h-54q-10 0-10-10z" fill="#261c2e"/>';
+const icons=['<circle r="28" stroke="white" stroke-width="3" fill="none"/><path d="M-9 -15L16 0 -9 15Z"/>','<path d="M0 -28L24 25 0 14 -24 25Z"/>','<path d="M-16 17l-7 10 15-6a29 23 0 1 0-8-4"/>','<path d="M-24 -26l15-2 7 16-8 9Q-6 8 6 12l8-8 16 8-4 14Q-15 29-24-26"/>'];
+const icon=(i,x,y)=>`<g transform="translate(${x} ${y})" fill="#fff"><rect x="-38" y="-38" width="76" height="76" rx="21" fill="${['#e62937','#1278ff','#22b968','#21ad63'][i]}"/>${icons[i]}</g>`;
+const buttons=names.map((name,i)=>{
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);q('.pages').append(b);
+ const a=document.createElement('button');a.setAttribute('aria-label','Open '+name);a.style.left=(30.5+13*i)+'%';a.style.top=(i===0||i===3?54:58)+'%';a.innerHTML='<svg viewBox="-50 -50 100 100" style="width:100%;height:100%">'+icon(i,0,0)+'</svg>';a.onclick=()=>select(i);dial.append(a);return [b,a]});
+const prefs=document.createElement('div');prefs.className='prefs';prefs.hidden=true;
+prefs.innerHTML='<label>Gear indicator<input type="checkbox" role="switch" data-pref="gear"></label><label>Day map<input type="checkbox" role="switch" data-pref="day"></label>';
+dial.append(prefs);
+const controls=q('[data-k=theme]');
+prefs.onchange=e=>{st[e.target.dataset.pref]=e.target.checked;save()};
+function toggleSettings(){settings=!settings;dock=false;render();(settings?prefs.querySelector('input'):controls).focus({preventScroll:true})}
+function render(){
+ prefs.hidden=!settings;controls.setAttribute('aria-expanded',String(settings));
+ for(const box of prefs.querySelectorAll('input'))box.checked=st[box.dataset.pref];
+ el('gear').style.display=st.gear?'':'none';
+ el('speed').style.fontSize=st.gear?'86px':'96px';
+ el('speed').setAttribute('x',st.speed>=10?365:340);
+ el('mph').setAttribute('x',st.speed>=10?420:398);
+ if(!st.trip&&st.page===1)st.page=0;
+ dial.classList.toggle('day',st.day);el('turn').style.display=st.trip?'':'none';
+ el('dock').setAttribute('visibility',dock?'visible':'hidden');
+ el('speed').textContent=st.speed;el('gear').textContent='GEAR '+(st.speed?Math.min(6,Math.ceil(st.speed/13)):'N');
+ for(const light of ['abs','neutral'])el(light).style.display=st.speed?'none':'';
+ let tach='';
+ for(let i=0;i<34;i++){
+ const angle=(i-16.5)*2.44,c=i<17?'#55fa81':i<25?'#ffdc46':i<30?'#ff9527':'#ff4242';
+ tach+='<rect x="354" y="14" width="12" height="15" rx="2" fill="'+c+'" opacity="'+(i<5+st.speed*.28?1:.46)+'" transform="rotate('+angle+' 360 360)"/>'}
+ for(let n of [0,2,4,6,8.5]){let a=(n/8.5-.5)*1.43;let edge=n===0||n===8.5;tach+=txt(edge?(n?605:115):360+304*Math.sin(a),edge?137:358-304*Math.cos(a),24,n)}
+ el('tach').innerHTML=tach;
+ const views=[art+txt(399,640,34,'Midnight Rider'),[ ['11:24','ETA'],['25','min'],['14.2','mi'] ].map(([v,l],i)=>txt(212+148*i,625,42,v)+txt(212+148*i,659,27,l,'#b8c4cf')).join('')+'<path stroke="#536170" stroke-width="2" d="M286 598v60M434 598v60"/>',icon(2,219,626)+txt(362,619,32,'Tyler')+txt(376,654,27,'On my way!')+txt(509,620,23,'2m','#bfcddc'),icon(3,219,626)+txt(383,619,32,'Tyler')+txt(389,654,26,st.active?'In call · 02:15':'Recent · 5m ago','#b8c4cf')];
+ el('content').innerHTML=views[st.page];
+ el('dots').innerHTML=names.map((_,i)=>'<circle cx="'+(315+i*30)+'" cy="687" r="'+(st.page===i?9:6)+'" fill="'+(st.page===i?'#adff5f':'#707783')+'"/>').join('');
+ buttons.forEach(([b,a],i)=>{b.setAttribute('aria-pressed',i===st.page);a.hidden=!dock;a.style.display=dock?'grid':'none';a.disabled=b.disabled=i===1&&!st.trip;b.style.opacity=b.disabled?.45:1;a.style.opacity=b.style.opacity});
+ q('.sr').textContent=(dock?'Quick access':names[st.page])+' · '+(st.day?'Day':'Night')+' map';
+}
+function save(){render()}
+function select(i){settings=false;dock=false;st.page=i;save()}
+function step(d){let n=(st.page+d+4)%4;if(n===1&&!st.trip)n+=d;select(n)}
+function tray(){settings=false;dock=!dock;render()}
+q('.maparea').onclick=tray;q('[data-k=tray]').onclick=tray;q('[data-k=next]').onclick=()=>step(1);q('[data-k=back]').onclick=()=>settings?toggleSettings():dock?tray():step(-1);q('[data-k=theme]').onclick=toggleSettings;
+let lip=q('.swipe');lip.onpointerdown=e=>{start=e.clientX;moved=false;lip.setPointerCapture(e.pointerId)};lip.onpointerup=e=>{if(start!==null&&Math.abs(e.clientX-start)>14){moved=true;step(e.clientX<start?1:-1)}start=null};lip.onpointercancel=()=>start=null;lip.onclick=e=>{if(!moved||!e.detail)step(1);moved=false};
+root.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}if(e.key==='Escape'&&settings)toggleSettings();else if(e.key==='Escape'&&dock)tray()};
+render();
+})();
+</script>
+</div></body></html>

@@ -1,0 +1,36 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Scout Bobber • Swipe preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0c0e;color:white;text-align:center;font:16px system-ui;min-height:100svh;display:grid;place-content:center}main{width:min(100vw,75svh,820px)}svg{display:block;width:100%;touch-action:pan-y;user-select:none;cursor:grab}text{font-family:Arial,sans-serif;fill:white;text-anchor:middle;font-weight:bold;font-size:29px}.small{font-size:21px;font-weight:400;fill:#dadce0}#rail{transition:transform .23s ease}nav{display:flex;justify-content:center;gap:5px;margin:14px 0}button{font:inherit;font-size:14px;min-height:44px;padding:0 12px;border-radius:24px;color:#eee;background:#202226;border:1px solid transparent;cursor:pointer}button[aria-pressed=true]{background:#e1ffab;color:#141712}button:focus-visible{outline:2px solid skyblue}p{font-size:14px;color:#bbb;margin:12px}label{font-size:14px;display:inline-block;margin:6px 10px}input{accent-color:#aee95c}h1{font-size:16px;margin:14px 0;font-weight:550}small{font-size:11px;letter-spacing:2px;color:#b0b4ba} @media(prefers-reduced-motion:reduce){#rail{transition:none}}
+</style>
+<main><h1>Factory bezel &nbsp; <small>CONCEPT PREVIEW</small></h1>
+<svg id="dash" viewBox="74 384 895 895" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Google Maps on Scout Bobber with swipeable trip panel">
+<defs><clipPath id="lip"><path d="M310 1013H725 A271 271 0 0 1 310 1013Z"/></clipPath>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#632a19"/><stop offset=".7" stop-color="#ffb74d"/><stop offset="1" stop-color="#ff612b"/></linearGradient></defs>
+<image href="../renders/Factory-Bezel.jpg" width="1086" height="1448"/>
+<g transform="translate(2 -7)" clip-path="url(#lip)"><rect x="298" y="1013" width="450" height="115" fill="#030304"/>
+<g id="rail" style="transform:translateX(-450px)">
+<g transform="translate(385 1025)"><rect width="54" height="54" rx="8" fill="url(#sky)"/><circle cx="32" cy="32" r="9" fill="#fff1ad"/><path fill="#1e1215" d="M0 42L15 31L28 40L40 34L54 39V50Q54 54 48 54H6Q0 54 0 50Z"/></g>
+<text x="552" y="1061">Midnight Rider</text>
+<g transform="translate(450)"><text x="407" y="1046">11:24</text><text x="518" y="1046">25</text><text x="630" y="1046">14.2</text>
+<g id="units"><text class="small" x="407" y="1073">ETA</text><text class="small" x="518" y="1073">min</text><text class="small" x="630" y="1073">mi</text></g>
+<path d="M464 1027v46 M574 1027v46" stroke="#67696e" stroke-width="2"/></g>
+<g transform="translate(900)"><rect x="388" y="1028" width="48" height="48" rx="12" fill="#36c859"/><path d="M403 1068l2-6a16 12 0 1 1 6 2Z" fill="white"/><text x="522" y="1047">Tyler</text><text class="small" x="522" y="1073">On my way!</text><text class="small" x="621" y="1055">2m</text></g>
+<g transform="translate(1350)"><g transform="translate(410 1051)"><circle r="24" fill="#32bb5c"/><path d="M-12 -14l7 -1 4 9 -4 4Q-2 5 5 7l4-4 8 5 -2 6Q-8 15 -12 -14" fill="white"/></g><text x="528" y="1047">Tyler</text><text id="call" class="small" x="528" y="1074">In call · 02:15</text></g>
+</g><g id="dots" transform="translate(0 -1)" fill="#616469"><circle cx="481" cy="1098" r="6"/><circle cx="506" cy="1098" r="6"/><circle cx="531" cy="1098" r="6"/><circle cx="556" cy="1098" r="6"/></g></g>
+</svg>
+<nav aria-label="Lower lip"></nav><p>Swipe the lower lip or tap a page above.</p>
+<label><input id="trip" type="checkbox" checked> Trip data available</label><label><input id="live" type="checkbox" checked> Active call</label><p id="status" aria-live="polite"></p></main>
+<script>
+const $=id=>document.getElementById(id),nav=document.querySelector('nav'),names=['Music','Trip','Text','Call'];let page=1,start=null;
+names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>show(i);nav.append(b)});
+function show(i){page=(i+4)%4;if(page===1&&!$('trip').checked)page=i===0?0:2;
+$('rail').style.transform='translateX('+(-450*page)+'px)';
+names.forEach((n,j)=>{nav.children[j].setAttribute('aria-pressed',j===page);$('dots').children[j].setAttribute('fill',j===page?'#c2ff59':'#65676a')});
+$('status').textContent=['Now playing','Trip summary','Recent message',$('live').checked?'Ongoing call':'Recent call'][page]}
+function step(d){let n=(page+d+4)%4;if(n===1&&!$('trip').checked)n+=d;show(n)}
+$('trip').onchange=()=>{nav.children[1].disabled=!$('trip').checked;nav.children[1].style.opacity=$('trip').checked?1:.4;show(page)};
+$('live').onchange=()=>{$('call').textContent=$('live').checked?'In call · 02:15':'Incoming · 5m ago';show(page)};
+const dash=$('dash');dash.onpointerdown=e=>{start=e.clientX;dash.setPointerCapture(e.pointerId)};
+dash.onpointercancel=()=>start=null;dash.onpointerup=e=>{if(start===null)return;let dx=e.clientX-start;start=null;if(Math.abs(dx)>18)step(dx<0?1:-1);else{let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(dash.getScreenCTM().inverse());if(p.y>1000&&p.y<1125){if(p.y>1080&&Math.abs(p.x-518)<51)show(Math.round((p.x-481)/25));else step(p.x<518?-1:1)}}};
+document.onkeydown=e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};show(1)
+</script></html>
