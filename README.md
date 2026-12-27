@@ -3,6 +3,8 @@ Make CarPlay Round
 
 A round motorcycle display concept for riders who want navigation, music and messages in the space of a factory gauge. The first design target is the 4-inch RIDE COMMAND display on the 2025 Indian Scout Bobber.
 
+[Join the RoundPlay Discord](https://discord.gg/cwbbFNRrE) to discuss the designs, share bench measurements and meet other builders.
+
 | Midnight | Classic |
 | --- | --- |
 | ![Midnight map and trip summary](renders/Black-Map.png) | ![Classic launcher and song title](renders/Scout-Lip-Apps.png) |
