@@ -6,7 +6,7 @@ PATH = BASE + "/channels"
 VIEW = 1 << 10
 SEND = 1 << 11
 WRITE = SEND | (1 << 35) | (1 << 36) | (1 << 38)
-READ = {"welcome", "rules", "announcements", "references", "renders", "updates", "polls"}
+READ = {"welcome", "rules", "announcements", "references", "renders", "updates", "polls", "carplay"}
 SLOW = {"breakthroughs": 30, "bench-testing": 15, "bug-reports": 30,
         "compatibility": 15, "member-renders": 30, "got-an-idea": 30}
 NEW = {
@@ -14,7 +14,7 @@ NEW = {
     "updates": ("Start Here", "Follow RoundPlay development, demo revisions and test results. Major releases go in #announcements."),
     "got-an-idea": ("Community", "Pitch a new feature here. Use #suggestions for tweaks to things already in the demos."),
 }
-OPEN = {"general", "introductions", "suggestions", "hardware", "software", "carplay",
+OPEN = {"general", "introductions", "suggestions", "hardware", "software", "what-motorcycle-do-you-ride", "q-and-a",
         "ride-command", "interface", "just-chatting", "discussion", "contributors", "waffles-vs-pancakes"}
 
 
