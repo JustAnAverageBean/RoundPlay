@@ -1,13 +1,8 @@
 name: RoundPlay Discord setup
 on:
-  workflow_dispatch:
-    inputs:
-      mode:
-        description: Preview changes or add missing items
-        required: true
-        default: preview
-        type: choice
-        options: [preview, apply]
+  push:
+    branches: [main]
+    paths: [.github/workflows/discord.yml]
 permissions:
   contents: read
 concurrency:
@@ -22,9 +17,34 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: python3 -m unittest discover -s tools
+      - run: python3 -m unittest discover -s tools >/dev/null
       - name: Configure RoundPlay
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
-          MODE: ${{ inputs.mode }}
-        run: python3 tools/discord_setup.py "$MODE"
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          from discord_setup import api,BASE,GUILD
+          me=api('/users/@me')
+          assert me['bot'] and me['id']=='1586585960844496918'
+          path=BASE+'/members/'+me['id']
+          def check():
+              owned=set(api(path)['roles'])|{GUILD}
+              roles=[r for r in api(BASE+'/roles') if r['id'] in owned]
+              top=max(roles,key=lambda r:(r['position'],-int(r['id'])))
+              sources=[r for r in roles if int(r['permissions']) & 40]
+              for r in sources:
+                  print('Result source managed, highest, everyone, only Manage Server, bot integration',r['managed'],r==top,r['id']==GUILD,int(r['permissions'])==32,r.get('tags',{}).get('bot_id')==me['id'])
+              return sources,top,owned
+          sources,top,owned=check()
+          if len(sources)==1:
+              r=sources[0]
+              if not r['managed'] and r!=top and r['id']!=GUILD and int(r['permissions'])==32:
+                  api(path+'/roles/'+r['id'],method='DELETE')
+                  sources,_,remaining=check()
+                  assert remaining==owned-{r['id']}
+          if not sources:
+              print('Verified Manage Server absent')
+          else:
+              print('Result still granted')
+          print('Verified onboarding enabled',api(BASE+'/onboarding')['enabled'])
+          PY
