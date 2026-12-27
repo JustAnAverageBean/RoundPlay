@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RoundPlay • Gauge preview</title>
+<style>body{margin:0;background:#111215;color:#eee;font:15px system-ui;text-align:center;color-scheme:dark}header{display:flex;align-items:center;justify-content:space-between;max-width:600px;padding:16px;margin:auto}a{color:#bafa68}button,input{cursor:pointer}footer{padding:12px;color:#b8b9bc}</style></head>
+<body><header><b>RoundPlay</b><a href="index.html">Switch to Midnight</a></header>
+<div id="scout28" class="viz-dotted-background">
+<style>
+#scout28{padding:10px 0 15px;display:grid;justify-items:center;font:14px system-ui;user-select:none}
+#scout28 .case{position:relative;width:min(100%,635px);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 27deg,#090909,#626364 10%,#171719 15%,#030304 32%,#65686c 46%,#131415 54%,#111 62%,#797d80 76%,#171819 81%,#777 88%,#090909);box-shadow:0 5px 10px #0004,inset 0 0 4px #000}
+#scout28 svg{display:block;width:100%;height:100%;overflow:hidden}#scout28 text{fill:#fafcff;font-family:Arial,sans-serif;font-weight:600;text-anchor:middle;font-variant-numeric:tabular-nums}
+#scout28 .case button{position:absolute;background:transparent;color:#f5f8ff;transform:translate(-50%,-50%);border:0;border-radius:30%;padding:0;width:10%;height:10%;min-width:42px;min-height:42px;display:grid;place-items:center}
+#scout28 .case button svg{width:49%;height:49%;filter:drop-shadow(0 0 3px #adbfff66)}
+#scout28 button:active{opacity:.65}
+#scout28 .case .swipe{top:78%;left:50%;width:40%;height:12%;touch-action:pan-y;border-radius:42%}
+#scout28 .case .maparea{top:50%;left:50%;width:57.6%;height:43.2%;border-radius:4%}
+#scout28 .pages{display:flex;gap:4px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+#scout28 .pages button{font:500 14px system-ui;padding:9px 13px;border:none;border-radius:20px;background:light-dark(#e7e9ed,#28292e);color:light-dark(#24252b,#eee);min-height:42px}
+#scout28 .pages button[aria-pressed=true]{background:#bafa68;color:#13220f}
+#scout28 .street text{font-weight:500;font-size:24px;fill:var(--label)}
+#scout28 .case{--land:#0d182d;--block:#1c2a42;--road:#3b4d68;--park:#0d5147;--label:#edf4ff;--water:#0d4063;--route:#199dff;--bright:1}
+#scout28 .day{--land:#edf0e9;--block:#e0e2df;--road:white;--park:#b7ddb8;--label:#263849;--water:#9bdafa;--route:#1477f5}
+#scout28 .lcd{filter:brightness(var(--bright))}
+#scout28 .sr{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+#scout28 .prefs{position:absolute;left:21%;right:21%;top:32%;bottom:32%;display:grid;align-content:center;background:#0c121bf7;border:1px solid #454c54;border-radius:12%;color:white;font-size:clamp(13px,3vw,20px);padding:0 4%;box-shadow:0 4px 24px #0006}
+#scout28 .prefs[hidden]{display:none}
+#scout28 .prefs label{display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:4px}
+#scout28 .prefs label+label{border-top:1px solid #333f50}
+#scout28 .prefs input{appearance:none;width:2.2em;height:1.26em;background:#556072;border-radius:2em;font:inherit;margin:0;padding:.16em}
+#scout28 .prefs input:before{content:"";display:block;background:white;width:.94em;height:.94em;border-radius:50%}
+#scout28 .prefs input:checked{background:#3ba358}
+#scout28 .prefs input:checked:before{transform:translateX(.94em)}
+#scout28 .portal{position:absolute;inset:14%;clip-path:circle(50%);container-type:inline-size;pointer-events:none;color:white}
+#scout28 .portal section{position:absolute;inset:20% 0;pointer-events:auto;box-sizing:border-box;font:500 4cqw/1.12 -apple-system,BlinkMacSystemFont,Arial,sans-serif;text-align:center}
+#scout28 .case .portal button{position:relative;transform:none;min-width:0;min-height:0;width:100%;height:100%;color:inherit;font:inherit;border-radius:10%;align-content:center;gap:1cqw}
+#scout28 .portal [hidden]{display:none!important}
+#scout28 .apps{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;padding:3% 10%;background:radial-gradient(ellipse at 75% -32%,#2c9dec,#303eae 39%,transparent 39.3%),radial-gradient(ellipse at 62% -8%,#2b8eb5 20%,#008c91 47%,#f2a055 68%,#ea6743 75%,transparent 75.4%),linear-gradient(120deg,#0d52a9,#151643)}
+#scout28 .apps span{font-size:3.7cqw;background:#05112c99;padding:.35cqw 1.2cqw;border-radius:1.4cqw;white-space:nowrap}
+#scout28 .case .apps button svg{width:16.6cqw;height:16.6cqw;filter:drop-shadow(0 .6cqw 1cqw #0003);border-radius:24%;background:#fff}
+#scout28 .case .apps button .green{background:linear-gradient(#61f87a,#00b928)}
+#scout28 .inbox{background:linear-gradient(135deg,#a1dee9,#e1f6ef 45%,#93b5e6);color:#111b2c;padding:3% 13%}
+#scout28 .portal strong{font-size:5.2cqw;letter-spacing:-.12cqw}
+#scout28 .pins{display:flex;height:23cqw;margin:1cqw -4cqw}
+#scout28 .pins i{position:relative;display:grid;place-items:center;background:linear-gradient(155deg,var(--tint),#162b55);border-radius:50%;height:13cqw;width:13cqw;color:white;font:600 5cqw system-ui}
+#scout28 .pins .new:after{content:"";position:absolute;top:0;right:0;width:3cqw;height:3cqw;background:#007aff;border:.5cqw solid #dcf5fa;border-radius:50%}
+#scout28 .case .portal .row{height:11cqw;border-radius:0;border-top:1px solid #264c6338;display:flex;justify-content:space-between;font-weight:600;padding:0 3%}
+#scout28 .row small{font-size:3.7cqw;color:#334868;font-weight:500}
+#scout28 .player{background:radial-gradient(ellipse at 85% 20%,#487d98,transparent 60%),linear-gradient(155deg,#344e64,#172333 65%,#493c43);padding:5% 12%}
+#scout28 .meta{display:flex;align-items:center;justify-content:space-between;margin:0 5%;text-align:left}
+#scout28 .case .meta svg{width:24cqw;height:24cqw;border-radius:2cqw;box-shadow:0 1cqw 3cqw #08182780}
+#scout28 .meta b{display:block;font-size:6cqw;letter-spacing:-.2cqw}
+#scout28 .meta span{display:block;margin-top:.8cqw;color:#d4e6f3}
+#scout28 .transport{display:flex;height:16cqw;margin:1cqw 7%}
+#scout28 .case .transport button svg{width:8cqw;height:8cqw;fill:white;filter:none}
+#scout28 .seek{display:flex;align-items:center;gap:2cqw;font-size:3.7cqw;font-variant-numeric:tabular-nums}
+#scout28 .seek div{flex:1;background:#ffffff40;border-radius:2cqw;overflow:hidden;height:1.2cqw}
+#scout28 .seek i{display:block;background:white;height:100%}
+#scout28 .detail{background:#172b40;display:grid;place-content:center;gap:4cqw}
+#scout28 .case .detail button{height:11cqw;background:#375978;border-radius:8cqw;padding:0 5cqw}
+#scout28 .pages button{padding:8px clamp(6px,1.6vw,13px);font-size:clamp(12px,3.5vw,14px)}
+</style>
+<div class="case" aria-label="Scout Bobber instrument simulator">
+<svg viewBox="0 0 1000 1000" aria-label="Round motorcycle gauge with embedded navigation">
+<defs>
+<linearGradient id="s-face" x2=".45" y2="1"><stop stop-color="#3a3b3b"/><stop offset=".32" stop-color="#141517"/><stop offset=".65" stop-color="#08090a"/><stop offset="1" stop-color="#121214"/></linearGradient>
+<linearGradient id="s-art" x2="0" y2="1"><stop stop-color="#492244"/><stop offset=".65" stop-color="#ff9042"/><stop offset="1" stop-color="#db5236"/></linearGradient>
+<clipPath id="s-circle"><circle cx="360" cy="360" r="360"/></clipPath>
+<pattern id="s-blocks" width="122" height="92" patternUnits="userSpaceOnUse"><path fill="var(--block)" d="M8 9h43v24H8zM61 9h48v38H61zM19 43h32v37H19zM61 57h37v24H61z"/><path stroke="var(--road)" stroke-width="8" d="M0 46V0h122v92H0V46" fill="none"/></pattern>
+</defs>
+<circle cx="500" cy="500" r="491" fill="url(#s-face)" stroke="#030405" stroke-width="5"/>
+<circle cx="500" cy="500" r="366" fill="#030405" stroke="#414346" stroke-width="2"/>
+<text x="500" y="99" style="font:italic bold 62px Georgia;fill:#b9b9ba;letter-spacing:-3px" transform="rotate(-5 500 82)">Indian</text>
+<g id="s-neutral"><text x="918" y="509" style="fill:#39fa56;filter:drop-shadow(0 0 9px #20ff5688)" font-size="54">N</text></g>
+<g id="s-abs" transform="translate(101 591)" stroke="#ffb741" fill="none" stroke-width="3"><circle r="25"/><path d="M-24 -22Q-42 0 -24 22 M24 -22Q42 0 24 22"/><text y="7" font-size="19" style="stroke:none;fill:#ffbf4e">ABS</text></g>
+<svg x="140" y="140" width="720" height="720" viewBox="0 0 720 720" class="lcd">
+<g clip-path="url(#s-circle)">
+<rect width="720" height="720" fill="#040609"/>
+<g id="s-tach"></g>
+<text id="s-speed" x="339" y="128" style="text-anchor:end;font-size:86px;font-weight:750;letter-spacing:-3px">0</text>
+<text id="s-mph" x="398" y="124" font-size="34">MPH</text>
+<g transform="translate(472 102)" fill="none" stroke="#fafafa" stroke-width="3.5"><path d="M0 22h22M4 22V0h14v22M4 10h14m0 3q7 0 7 5t5 0V6l-6-6"/></g>
+<path stroke="#eee" stroke-width="14" stroke-dasharray="10 3" d="M512 116h50"/><path stroke="#515864" stroke-width="14" d="M564 116h10"/>
+<text id="s-gear" x="185" y="126" font-size="22" style="fill:#b5c3d0">GEAR N</text>
+<clipPath id="s-mapbox"><rect y="144" width="720" height="432"/></clipPath><g class="street" clip-path="url(#s-mapbox)">
+<rect y="144" width="720" height="432" fill="var(--land)"/>
+<g transform="rotate(-12 360 360)">
+<rect x="-90" y="80" width="900" height="580" fill="url(#s-blocks)"/>
+<path fill="var(--park)" d="M10 290H116V454H10zM494 376h109v76h-109zM250 465h110v80H250zM379 108h207v62H379z"/>
+<path d="M610 44Q565 252 680 364T728 682H869V44Z" fill="var(--water)"/>
+<path d="M-60 466Q89 482 167 442T309 421L844 470M190 85L123 635" stroke="var(--road)" stroke-width="15" fill="none"/>
+</g>
+<path d="M-4 307H740M360 144V576M0 518L720 471" fill="none" stroke="var(--road)" stroke-width="18"/>
+<path d="M360 576V338Q360 307 391 307H557" fill="none" stroke="#08489b" stroke-width="28"/>
+<path d="M360 576V338Q360 307 391 307H557" fill="none" stroke="var(--route)" stroke-width="17"/>
+<path d="M553 285l32 22-32 22z" fill="var(--route)"/>
+<text x="204" y="289">W Lake St</text><text x="496" y="465">Maple Ave</text><text transform="translate(330 391) rotate(-90)">N Oak Ave</text>
+<text x="504" y="359">Pine St</text>
+<text x="132" y="553" style="font-weight:bold">Google</text>
+<circle cx="360" cy="450" r="34" fill="#0559b9" opacity=".35"/><circle cx="360" cy="450" r="26" fill="#1079ff" stroke="white" stroke-width="3"/>
+<path d="M360 430l16 34-16-7-16 7z" fill="white"/>
+</g>
+<g id="s-turn"><rect x="189" y="159" width="342" height="97" rx="24" fill="#006347" stroke="#47c698" stroke-width="2"/>
+<path d="M232 228v-24q0-10 10-10h31m-14-14 15 14-15 14" fill="none" stroke="white" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="404" y="202" font-size="42">0.4 mi</text><text x="404" y="238" font-size="28">W Lake St</text></g>
+<g id="s-dock" visibility="hidden"><rect x="72" y="144" width="576" height="432" fill="#01050b" opacity=".77"/><text x="360" y="309" font-size="29">Quick access</text><path d="M128 387Q360 510 592 387" fill="none" stroke="#252c3b" stroke-width="114" stroke-linecap="round"/></g>
+<path d="M71 576h578" stroke="#8593a3" stroke-width="2"/>
+<g id="s-content"></g><g id="s-dots"></g>
+</g></svg></svg>
+<button class="maparea" aria-label="Show or hide quick access"></button>
+<div class="portal">
+<section class="apps" data-screen="Apps">
+<button data-go="Phone"><svg class="green" viewBox="0 0 64 64"><path fill="white" d="M12 13q5-5 9-2l8 12q1 3-6 8 3 7 11 11 5-7 8-6l12 8q2 4-3 9C39 65 0 26 12 13"/></svg><span>Phone</span></button>
+<button data-go="Playing"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#f41020"/><circle cx="32" cy="32" r="18" fill="none" stroke="white" stroke-width="2"/><path fill="white" d="M27 21v22l16-11z"/></svg><span>YT Music</span></button>
+<button data-go="Map"><svg viewBox="0 0 64 64"><path fill="#34a853" d="M49 13Q59 24 44 41L32 59Q30 54 21 43Z"/><path fill="#fbbc04" d="M21 43Q14 35 13 30L30 13l9 9z"/><path fill="#4285f4" d="M13 30Q8 18 20 10l10 6z"/><path fill="#ea4335" d="M20 10Q35-1 49 13L35 27z"/><circle cx="32" cy="25" r="8" fill="white"/></svg><span>Maps</span></button>
+<button data-go="Messages"><svg class="green" viewBox="0 0 64 64"><path fill="white" d="M17 45C-3 31 12 11 32 11S68 31 46 45Q37 51 25 49L13 54Z"/></svg><span>Messages</span></button>
+<button data-go="Playing"><svg viewBox="0 0 64 64"><path d="M13 13v38M23 18v28M33 23v18M43 27v10M53 31v2" stroke="#f33a51" stroke-width="5" stroke-linecap="round"/></svg><span>Playing</span></button>
+<button data-go="Settings"><svg viewBox="0 0 64 64" style="background:linear-gradient(#eee,#949ba5)"><circle cx="32" cy="32" r="25" stroke="#676c77" stroke-width="3" fill="#242631"/><circle cx="32" cy="32" r="19" fill="none" stroke="#b4bac3" stroke-width="9" stroke-dasharray="2 2"/><path d="M32 32L19 13M32 32l23-1M32 32L21 52" stroke="#ccc" stroke-width="4"/><circle cx="32" cy="32" r="9" stroke="#eee" stroke-width="3" fill="#343744"/></svg><span>Settings</span></button>
+</section>
+<section class="inbox" data-screen="Messages" hidden>
+<strong>Messages</strong>
+<div class="pins">
+<button data-msg="0"><i class="new" style="--tint:#459eff">T</i>Tyler</button>
+<button data-msg="1"><i style="--tint:#c270ca">M</i>Maya</button>
+<button data-msg="2"><i style="--tint:#17b4a1">J</i>Jay</button>
+<button data-msg="3"><i style="--tint:#ee9059">S</i>Sam</button>
+</div>
+<button class="row" data-msg="4">Sunday Ride <small>10:54 AM ›</small></button>
+<button class="row" data-msg="5">Alex <small>10:32 AM ›</small></button>
+</section>
+<section class="player" data-screen="Playing" hidden>
+<div class="meta"><div><b>Blossoms</b><span>Meltt</span><span>Eternal Embers</span></div>
+<svg viewBox="0 0 120 120" aria-label="Desert album artwork">
+<defs><linearGradient id="desert28" x2="0" y2="1"><stop stop-color="#2684c2"/><stop offset=".66" stop-color="#f8e7cd"/><stop offset="1" stop-color="#cc9580"/></linearGradient></defs>
+<rect width="120" height="120" fill="url(#desert28)"/><path fill="#887d88" d="M0 80l21-4 23 2 34-3 17-5 25 5v45H0Z"/><path fill="#b5a08a" d="M0 79l120-4v45H0Z"/><path fill="#6e524e" d="M0 90L65 81l11 2-76 16M0 83l40-5 6 1-46 7"/><path fill="#391e21" d="M64 28h12v56H64zM40 53h6v26h-6zM27 71h3v7h-3z"/><path stroke="#a54e3b" stroke-width="2" d="M64 28v56M40 53v26"/><path stroke="#eddcc4" stroke-dasharray="3 4 1 7 2 8" stroke-width="2" d="M5 110l84-14M20 119l89-12M15 101l102-16"/>
+</svg></div>
+<div class="transport">
+<button aria-label="Previous track" data-track="-1"><svg viewBox="0 0 40 40"><path d="M3 7h5v26H3zM35 6v28L9 20Z"/></svg></button>
+<button aria-label="Pause" class="pause"><svg viewBox="0 0 40 40"><path/></svg></button>
+<button aria-label="Next track" data-track="1"><svg viewBox="0 0 40 40"><path d="M32 7h5v26h-5zM5 6v28l26-14Z"/></svg></button>
+</div>
+<div class="seek"><span>1:18</span><div><i></i></div><span>−2:08</span></div>
+</section>
+<section class="detail" data-screen="Detail" hidden><strong></strong><div></div><button data-go="Messages">Messages</button></section>
+<section class="detail" data-screen="Phone" hidden><strong>Tyler</strong><div class="call"></div><button class="hang"></button></section>
+</div>
+<button class="swipe" aria-label="Next information page"></button>
+<button data-k="back" style="left:22%;top:78%" aria-label="Previous page or close tray"><svg viewBox="0 0 52 52"><path d="M14 9L5 18l9 9M6 18h27a12 12 0 0 1 0 24H17" stroke="currentColor" fill="none" stroke-width="5" stroke-linecap="round"/></svg></button>
+<button data-k="tray" style="left:39%;top:90%" aria-label="App tray"><svg viewBox="0 0 52 52"><path d="M4 8h33v25H4zM42 18h6v26H15v-6" stroke="currentColor" stroke-width="5" fill="none"/></svg></button>
+<button data-k="theme" style="left:61%;top:90%" aria-label="Display settings" aria-expanded="false"><svg viewBox="0 0 52 52"><path d="M4 11h44M4 26h44M4 41h44" stroke="currentColor" stroke-width="5"/><g fill="currentColor" stroke="#101114" stroke-width="2"><circle cx="16" cy="11" r="7"/><circle cx="35" cy="26" r="7"/><circle cx="20" cy="41" r="7"/></g></svg></button>
+<button data-k="next" style="left:78%;top:78%" aria-label="Next page"><svg viewBox="0 0 52 52"><path d="M17 6l19 20-19 20" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg></button>
+</div>
+<div class="pages"><button data-go="Apps">Apps</button><button data-go="Messages">Messages</button><button data-go="Playing">Now Playing</button><button data-go="Map">Map</button></div><div class="sr" aria-live="polite"></div>
+<script>
+(()=>{
+const root=document.getElementById('scout28'),q=s=>root.querySelector(s),el=s=>q('#s-'+s),dial=q('.case'),names=['Music','Trip','Text','Call'];
+let settings=false,st={gear:false,page:0,day:false,active:true,trip:true,speed:0},dock=false,start=null,moved=false;
+const txt=(x,y,size,str,color='#fff')=>`<text x="${x}" y="${y}" font-size="${size}" style="fill:${color}">${str}</text>`;
+const art='<rect x="183" y="591" width="74" height="74" rx="12" fill="url(#s-art)"/><circle cx="224" cy="625" r="14" fill="#ffdf99"/><path d="M183 643l21-18 24 18 15-11 14 8v15q0 10-10 10h-54q-10 0-10-10z" fill="#261c2e"/>';
+const icons=['<circle r="28" stroke="white" stroke-width="3" fill="none"/><path d="M-9 -15L16 0 -9 15Z"/>','<path d="M0 -28L24 25 0 14 -24 25Z"/>','<path d="M-16 17l-7 10 15-6a29 23 0 1 0-8-4"/>','<path d="M-24 -26l15-2 7 16-8 9Q-6 8 6 12l8-8 16 8-4 14Q-15 29-24-26"/>'];
+const icon=(i,x,y)=>`<g transform="translate(${x} ${y})" fill="#fff"><rect x="-38" y="-38" width="76" height="76" rx="21" fill="${['#e62937','#1278ff','#22b968','#21ad63'][i]}"/>${icons[i]}</g>`;
+const buttons=names.map((name,i)=>{
+ const b=document.createElement('button');
+ const a=document.createElement('button');a.setAttribute('aria-label','Open '+name);a.style.left=(30.5+13*i)+'%';a.style.top=(i===0||i===3?54:58)+'%';a.innerHTML='<svg viewBox="-50 -50 100 100" style="width:100%;height:100%">'+icon(i,0,0)+'</svg>';a.onclick=()=>select(i);dial.append(a);return [b,a]});
+const prefs=document.createElement('div');prefs.className='prefs';prefs.hidden=true;
+prefs.innerHTML='<label>Gear indicator<input type="checkbox" role="switch" data-pref="gear"></label><label>Day map<input type="checkbox" role="switch" data-pref="day"></label>';
+dial.append(prefs);
+const controls=q('[data-k=theme]');
+prefs.onchange=e=>{st[e.target.dataset.pref]=e.target.checked;save()};
+function toggleSettings(){settings=!settings;dock=false;render();(settings?prefs.querySelector('input'):controls).focus({preventScroll:true})}
+const tracks=[['Blossoms','Meltt','Eternal Embers',206],['Desert Run','Night Sky','Westbound',194],['Blue Hour','Vale','Afterglow',228]];
+const messages=[['Tyler','On my way!'],['Maya','See you at noon.'],['Jay','Coffee?'],['Sam','Made it home.'],['Sunday Ride','Meet at the gas station.'],['Alex','See you Sunday!']];
+Object.assign(st,{view:'Apps',track:0,playing:true,msg:0,read:false});
+const lipDefaults={Apps:0,Messages:3,Playing:2,Map:1};
+function go(view){dock=settings=false;st.view=view;st.page=lipDefaults[view]??st.page;save()}
+root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>b.dataset.go==='Settings'?toggleSettings():go(b.dataset.go));
+root.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{st.msg=+b.dataset.msg;if(!st.msg)st.read=true;go('Detail')});
+root.querySelectorAll('[data-track]').forEach(b=>b.onclick=()=>{st.track=(st.track+3+Number(b.dataset.track))%3;st.playing=true;save()});
+q('.pause').onclick=()=>{st.playing=!st.playing;save()};
+q('.hang').onclick=()=>{st.active=!st.active;save()};
+function render(){
+ const view=st.view;
+ root.querySelectorAll('[data-screen]').forEach(s=>s.hidden=s.dataset.screen!==view);
+ q('.maparea').disabled=view!=='Map'||settings;
+ q('.portal').inert=settings;
+ root.querySelectorAll('.pages button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go===(view==='Detail'?'Messages':view)));
+ q('.pins i').classList.toggle('new',!st.read);
+ q('.detail strong').textContent=messages[st.msg][0];q('.detail div').textContent=messages[st.msg][1];
+ q('.call').textContent=st.active?'In call · 02:15':'Recent · 5m ago';
+ q('.hang').textContent=st.active?'End call':'Call back';
+ q('.hang').style.background=st.active?'#c02935':'#108349';
+ const song=tracks[st.track];
+ root.querySelectorAll('.meta b,.meta span').forEach((t,i)=>t.textContent=song[i]);
+ q('.meta svg').style.filter='hue-rotate('+st.track*95+'deg)';
+ q('.pause path').setAttribute('d',st.playing?'M8 4h9v32H8zM23 4h9v32h-9z':'M9 3v34l27-17Z');
+ q('.pause').setAttribute('aria-label',st.playing?'Pause':'Play');
+ const time=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0'),pos=[78,43,101][st.track];
+ q('.seek i').style.width=100*pos/song[3]+'%';q('.seek span').textContent=time(pos);q('.seek span:last-child').textContent='−'+time(song[3]-pos);
+ prefs.hidden=!settings;controls.setAttribute('aria-expanded',String(settings));
+ for(const box of prefs.querySelectorAll('input'))box.checked=st[box.dataset.pref];
+ el('gear').style.display=st.gear?'':'none';
+ el('speed').style.fontSize=st.gear?'86px':'96px';
+ el('speed').setAttribute('x',st.speed>=10?365:340);
+ el('mph').setAttribute('x',st.speed>=10?420:398);
+ if(!st.trip&&st.page===1)st.page=0;
+ dial.classList.toggle('day',st.day);el('turn').style.display=st.trip?'':'none';
+ el('dock').setAttribute('visibility',dock?'visible':'hidden');
+ el('speed').textContent=st.speed;el('gear').textContent='GEAR '+(st.speed?Math.min(6,Math.ceil(st.speed/13)):'N');
+ for(const light of ['abs','neutral'])el(light).style.display=st.speed?'none':'';
+ let tach='';
+ for(let i=0;i<34;i++){
+ const angle=(i-16.5)*2.44,c=i<17?'#55fa81':i<25?'#ffdc46':i<30?'#ff9527':'#ff4242';
+ tach+='<rect x="354" y="14" width="12" height="15" rx="2" fill="'+c+'" opacity="'+(i<5+st.speed*.28?1:.46)+'" transform="rotate('+angle+' 360 360)"/>'}
+ for(let n of [0,2,4,6,8.5]){let a=(n/8.5-.5)*1.43;let edge=n===0||n===8.5;tach+=txt(edge?(n?605:115):360+304*Math.sin(a),edge?137:358-304*Math.cos(a),24,n)}
+ el('tach').innerHTML=tach;
+ const views=[art+txt(399,640,34,'Midnight Rider'),[ ['11:24','ETA'],['25','min'],['14.2','mi'] ].map(([v,l],i)=>txt(212+148*i,625,42,v)+txt(212+148*i,659,27,l,'#b8c4cf')).join('')+'<path stroke="#536170" stroke-width="2" d="M286 598v60M434 598v60"/>',icon(2,219,626)+txt(362,619,32,'Tyler')+txt(376,654,27,'On my way!')+txt(509,620,23,'2m','#bfcddc'),icon(3,219,626)+txt(383,619,32,'Tyler')+txt(389,654,26,st.active?'In call · 02:15':'Recent · 5m ago','#b8c4cf')];
+ el('content').innerHTML=st.page===0?'<g transform="translate(183 591) scale(.617)">'+q('.meta svg').outerHTML.replace('viewBox','width="120" height="120" viewBox').replaceAll('desert28','lip28')+'</g>'+txt(399,640,34,song[0]):views[st.page];
+ el('dots').innerHTML=names.map((_,i)=>'<circle cx="'+(315+i*30)+'" cy="687" r="'+(st.page===i?9:6)+'" fill="'+(st.page===i?'#adff5f':'#707783')+'"/>').join('');
+ buttons.forEach(([b,a],i)=>{b.setAttribute('aria-pressed',i===st.page);a.hidden=!dock;a.style.display=dock?'grid':'none';a.disabled=b.disabled=i===1&&!st.trip;b.style.opacity=b.disabled?.45:1;a.style.opacity=b.style.opacity});
+ q('.sr').textContent=(dock?'Quick access':names[st.page])+' · '+(st.day?'Day':'Night')+' map';
+}
+function save(){render()}
+function select(i){settings=false;dock=false;st.page=i;save()}
+function step(d){let n=(st.page+d+4)%4;if(n===1&&!st.trip)n+=d;select(n)}
+function tray(){settings=false;dock=!dock;render()}
+q('.maparea').onclick=tray;q('[data-k=tray]').onclick=tray;q('[data-k=next]').onclick=()=>step(1);q('[data-k=back]').onclick=()=>settings?toggleSettings():dock?tray():step(-1);q('[data-k=theme]').onclick=toggleSettings;
+let lip=q('.swipe');lip.onpointerdown=e=>{start=e.clientX;moved=false;lip.setPointerCapture(e.pointerId)};lip.onpointerup=e=>{if(start!==null&&Math.abs(e.clientX-start)>14){moved=true;step(e.clientX<start?1:-1)}start=null};lip.onpointercancel=()=>start=null;lip.onclick=e=>{if(!moved||!e.detail)step(1);moved=false};
+root.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}if(e.key==='Escape'&&settings)toggleSettings();else if(e.key==='Escape'&&dock)tray()};
+q('[data-k=tray]').onclick=()=>go(st.view==='Apps'?'Map':'Apps');
+q('[data-k=back]').onclick=()=>settings?toggleSettings():dock?tray():st.view==='Detail'?go('Messages'):st.view==='Map'?step(-1):go(st.view==='Apps'?'Map':'Apps');
+buttons.forEach(([,a],i)=>a.onclick=()=>go(['Playing','Map','Messages','Phone'][i]));
+root.querySelectorAll('button').forEach(b=>b.classList.add('cursor-interaction'));
+render();
+})();
+</script>
+</div>
+<footer>v0.1 · Simulated data · Bench preview only</footer></body></html>
