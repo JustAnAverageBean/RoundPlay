@@ -1,11 +1,6 @@
 name: Keep breakfast last in Community
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '23 * * * *'
-  push:
-    branches: [main]
-    paths: [.github/workflows/channel-order.yml, tools/channel_order.py]
 permissions:
   contents: read
 concurrency:
