@@ -1,8 +1,5 @@
 name: RoundPlay Discord setup
 on:
-  push:
-    branches: [main]
-    paths: [.github/workflows/discord.yml]
   workflow_dispatch:
     inputs:
       mode:
@@ -29,5 +26,5 @@ jobs:
       - name: Configure RoundPlay
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
-          MODE: ${{ inputs.mode || 'preview' }}
+          MODE: ${{ inputs.mode }}
         run: python3 tools/discord_setup.py "$MODE"
