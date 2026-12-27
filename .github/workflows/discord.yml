@@ -1,13 +1,8 @@
 name: RoundPlay Discord setup
 on:
-  workflow_dispatch:
-    inputs:
-      mode:
-        description: Preview changes or add missing items
-        required: true
-        default: preview
-        type: choice
-        options: [preview, apply]
+  push:
+    branches: [main]
+    paths: [.github/workflows/discord.yml]
 permissions:
   contents: read
 concurrency:
@@ -22,9 +17,32 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: python3 -m unittest discover -s tools
+      - run: python3 -m unittest discover -s tools >/dev/null
       - name: Configure RoundPlay
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
-          MODE: ${{ inputs.mode }}
-        run: python3 tools/discord_setup.py "$MODE"
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          from discord_setup import api, BASE, GUILD, LAYOUT
+          from community_access import READ, OPEN, SLOW
+          from discord_setup import HTTPError
+          g=api(BASE)
+          ch=api(BASE+'/channels')
+          roles=api(BASE+'/roles')
+          mine=api(BASE+'/members/'+api('/users/@me')['id'])['roles']
+          known=set(READ)|set(OPEN)|set(SLOW)|set(LAYOUT)|{'General','Text Channels','Voice Channels','troubleshooting','known-issues','troubleshooting-archive'}
+          names={c['id']:c['name'] if c['name'] in known else 'other' for c in ch}
+          print('Result community', 'COMMUNITY' in g['features'], 'rules',names.get(g.get('rules_channel_id')), 'system', names.get(g.get('system_channel_id')), 'updates private',any(c['id']==g.get('public_updates_channel_id') and any(o['id']==GUILD and int(o['deny'])&1024 for o in c['permission_overwrites']) for c in ch))
+          for r in roles:
+              if r['id'] in mine or r['id']==GUILD:print('Result role',r['id']==GUILD,r['permissions'])
+          for c in sorted(ch,key=lambda c:c['position']):
+              print('Result',names[c['id']],c['type'],c['position'],names.get(c.get('parent_id')),len(c['permission_overwrites']),c.get('rate_limit_per_user'),bool(c.get('topic')))
+          try:
+              d=api(BASE+'/onboarding')
+              print('Result onboarding',d['enabled'],len(d['prompts']),len(d['default_channel_ids']))
+          except SystemExit: print('Result onboarding unavailable')
+          try:
+              w=api(BASE+'/welcome-screen')
+              print('Result welcome screen',len(w['welcome_channels']))
+          except SystemExit: print('Result welcome unavailable')
+          PY
