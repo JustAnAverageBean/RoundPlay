@@ -10,7 +10,13 @@ class Support(unittest.TestCase):
                         dict(id="2",type=4,name="Testing",permission_overwrites=[]),
                         dict(id="3",type=0,name="q-and-a"),dict(id="4",type=0,name="bug-reports")]
             posts = {}
-            def call(path,data=None):
+            def call(path,data=None,method=None):
+                if method=="PATCH":
+                    if path=="/channels/"+s.OLD:
+                        old.update(data)
+                        return old
+                    posts[path].update(data)
+                    return posts[path]
                 if path == "/users/@me":
                     return dict(id="99",bot=True)
                 if path == s.BASE:
@@ -35,3 +41,17 @@ class Support(unittest.TestCase):
             self.assertEqual(len(channels),7)
             self.assertEqual(len(posts),2 if forum else 3)
             self.assertEqual(channels[-1]["type"],15 if forum else 0)
+            if not forum:
+                old=channels[-1]
+                original=old["id"]
+                old["id"]=s.OLD
+                for key,new_id in zip(list(posts),["1586600070680281200","1586600073498988676","1586600077231784039"]):
+                    msg=posts.pop(key)
+                    msg["id"]=new_id
+                    posts[key.rsplit("/",1)[0].replace("/channels/"+original+"/","/channels/"+s.OLD+"/")+"/"+new_id]=msg
+                forum=True
+                s.configure(call)
+                s.configure(call)
+                self.assertEqual(old["name"],s.ARCHIVE)
+                self.assertEqual(len(posts),3)
+                self.assertEqual(len(channels),8)

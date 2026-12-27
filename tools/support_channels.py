@@ -32,6 +32,8 @@ The [seven browser demos](https://github.com/JustAnAverageBean/RoundPlay/blob/ma
 Need help with a specific problem? Head to {help}. If you can reliably reproduce a defect, share the steps in {bugs}."""
 THREAD = 1 << 38
 CREATE = 1 << 35
+OLD = "1586600068268564582"
+ARCHIVE = "troubleshooting-archive"
 
 
 def configure(call):
@@ -48,8 +50,18 @@ def configure(call):
     if not parent or parent["permission_overwrites"]:
         raise ValueError("Review category permissions")
     kind = 15 if forum else 0
+    old = next((c for c in channels if c["id"] == OLD), None) if forum else None
+    if old:
+        if (old["type"] != 0 or old.get("parent_id") != parent["id"]
+                or old["name"] not in (HELP, ARCHIVE)
+                or any(c["name"] == ARCHIVE and c != old for c in channels)):
+            raise ValueError("Review original channel")
+        if old["name"] == HELP and old["permission_overwrites"]:
+            raise ValueError("Review original permissions")
+        history = call("/channels/" + OLD + "/messages?limit=100")
+        print("Verified original channel, recent non-bot posts",sum(m["author"]["id"] != me["id"] for m in history))
     for name in (KNOWN, HELP):
-        matches = [c for c in channels if c["name"] == name]
+        matches = [c for c in channels if c["name"] == name and c != old]
         if matches and (len(matches) != 1 or matches[0].get("parent_id") != parent["id"]
                         or matches[0]["type"] != (kind if name == HELP else 0)):
             raise ValueError("Check existing " + name)
@@ -73,7 +85,7 @@ def configure(call):
         unit="post" if forum else "thread",
         start="create a post with a specific title." if forum else
               "send a short description here, then start a thread on your message and add the details there.",
-        tags=("Select a topic tag and 🔴 Unresolved." if forum else
+        tags=("Select a topic tag and 🔴 Unresolved. When fixed, replace 🔴 Unresolved with 🟢 Solved." if forum else
               "Use a topic and status in the thread title. Pick from " + ", ".join(TOPICS) + ". Start with 🔴 Unresolved."))
     support = find(channels, HELP, kind)
     if not support:
@@ -89,13 +101,18 @@ def configure(call):
     verify(known, "read")
     if not support or support["permission_overwrites"]:
         raise ValueError("Check help channel")
-    if forum and (support["topic"] != guide or [t["name"] for t in support["available_tags"]] != TAGS):
+    if forum and (support["topic"] != guide or [t["name"] for t in support["available_tags"]] != TAGS
+                  or any(t.get("moderated") for t in support["available_tags"])):
         raise ValueError("Check forum tags and guide")
     print("Verified help channel", kind, "https://discord.com/channels/"+GUILD+"/"+support["id"])
-    def publish(ch, text):
+    def publish(ch, text, replace_id=None):
         path = "/channels/" + ch["id"] + "/messages"
         prior = call(path + "?limit=100")
         msg = next((m for m in prior if m["author"]["id"] == me["id"] and m.get("content")==text),None)
+        if not msg:
+            previous = next((m for m in prior if m["id"] == replace_id and m["author"]["id"] == me["id"]),None)
+            if previous:
+                msg = call(path+"/"+replace_id,dict(content=text,allowed_mentions={"parse":[]}),method="PATCH")
         if not msg:
             if len(prior) >= 100:
                 raise ValueError("Review previous messages first")
@@ -106,10 +123,19 @@ def configure(call):
     mention = "<#" + support["id"] + ">"
     if not forum:
         publish(support,guide)
-    publish(known,NOTICE.format(help=mention,bugs=bugs))
+    publish(known,NOTICE.format(help=mention,bugs=bugs),"1586600073498988676" if old else None)
     publish(find(channels,"q-and-a"),"**Where should I ask?**\nKeep general questions here. For a specific problem, check " +
             ref(KNOWN) + " for a workaround, then open a " + ("post" if forum else "thread") + " in " + mention +
-            ". If you can reproduce a defect, report it in " + bugs + ".")
+            ". If you can reproduce a defect, report it in " + bugs + ".","1586600077231784039" if old else None)
+    if old:
+        redirect = "**Troubleshooting has moved**\nStart a post in " + mention + " and choose a topic and status. Previous discussions remain here for reference."
+        publish(old,redirect,"1586600070680281200")
+        if old["name"] == HELP:
+            call("/channels/"+OLD,dict(name=ARCHIVE,topic="Previous discussions. Open new cases in "+mention+".",
+                 permission_overwrites=overrides(me["id"],mod)),method="PATCH")
+        archived = find(call(PATH),ARCHIVE)
+        verify(archived,"read")
+        print("Verified read-only archive",archived["id"])
     ensure_last(call)
 
 
