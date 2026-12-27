@@ -29,6 +29,24 @@ Got something working? Even a small fix can save the next person a weekend.
 
 Label simulations and bench tests clearly. Cover VINs and serial numbers in photos. If you’re still working through an idea, bring it to {discussion}.""",
         "Document a result someone else can reproduce."),
+    "contributors": (
+        "Find someone to build with. Share what you can offer, what you need and how you prefer to connect.",
+        """**🤝 Want to help build RoundPlay?**
+You can help with a spare gauge and a ruler, a design sketch, a few lines of code or ten minutes to try a demo. Drop a short intro so people know how to team up with you.
+
+**I can help with** …
+**I’m looking for** …
+**Time zone and availability** (optional) …
+**Public GitHub or portfolio** (optional) …
+**Best way to reach me** — reply here, start a thread or DMs welcome
+
+**Example**
+“I’ve got a spare 4-inch Scout display and can measure the bezel this weekend. Anyone working on a CAD model? Reply here and tell me which dimensions you need.”
+
+See a good match? Reply with one specific thing you can do together. Ask before sending a DM unless they’ve already invited one. This channel is public, so keep phone numbers, personal emails, addresses and VINs out of your post.
+
+[Open project issues](https://github.com/JustAnAverageBean/RoundPlay/issues) · [Contributor guide](https://github.com/JustAnAverageBean/RoundPlay/blob/main/CONTRIBUTING.md)""",
+        "Find collaborators and share how to reach you."),
     "waffles-vs-pancakes": (
         "Which is superior? Cast your vote with 🧇 or 🥞 and defend your breakfast of choice.",
         """**🧇 Waffles vs. pancakes 🥞**
@@ -63,11 +81,17 @@ def publish(call):
         if ch and (ch.get("parent_id") != community["id"] or ch.get("topic") != PAGES[name][0]):
             raise ValueError("Existing channel needs review: " + name)
 
-    def post(ch, text):
+    def post(ch, text, previous=None):
         path = "/channels/" + ch["id"] + "/messages"
         prior = call(path + "?limit=100")
         msg = next((m for m in prior if m["author"]["id"] == bot["id"] and
                     m.get("content") == text), None)
+        if not msg and previous:
+            old = next((m for m in prior if m["author"]["id"] == bot["id"] and
+                        m.get("content") == previous), None)
+            if old:
+                msg = call(path + "/" + old["id"], {"content": text,
+                           "allowed_mentions": {"parse": []}}, method="PATCH")
         if not msg:
             if len(prior) >= 100:
                 raise ValueError("Review older posts before adding another")
@@ -90,7 +114,8 @@ def publish(call):
             intro = intro.format(discussion="<#" + targets["discussion"]["id"] + ">")
         link = post(ch, intro)
         guide.append("<#" + ch["id"] + "> · " + summary + " [First post](" + link + ")")
-    post(welcome, "\n\n".join(guide))
+    previous = [line for line in guide if not line.startswith("<#" + targets["contributors"]["id"] + ">")]
+    post(welcome, "\n\n".join(guide), "\n\n".join(previous))
 
 
 if __name__ == "__main__":

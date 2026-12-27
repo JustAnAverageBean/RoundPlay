@@ -32,9 +32,9 @@ Try Classic and Midnight at https://github.com/JustAnAverageBean/RoundPlay. All 
 MARK = "RoundPlay • Start Here • "
 
 
-def api(path, data=None):
+def api(path, data=None, *, method=None):
     req = Request("https://discord.com/api/v10" + path,
-                  data=None if data is None else json.dumps(data).encode(),
+                  data=None if data is None else json.dumps(data).encode(), method=method,
                   headers={"Authorization": "Bot " + os.environ["DISCORD_BOT_TOKEN"],
                            "Content-Type": "application/json",
                            "User-Agent": "DiscordBot (https://github.com/JustAnAverageBean/RoundPlay, 0.1)"})
