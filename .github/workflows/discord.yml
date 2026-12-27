@@ -1,8 +1,13 @@
 name: RoundPlay Discord setup
 on:
-  push:
-    branches: [main]
-    paths: [.github/workflows/discord.yml]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Preview changes or add missing items
+        required: true
+        default: preview
+        type: choice
+        options: [preview, apply]
 permissions:
   contents: read
 concurrency:
@@ -17,47 +22,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: python3 -m unittest discover -s tools >/dev/null
+      - run: python3 -m unittest discover -s tools
       - name: Configure RoundPlay
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
-        run: |
-          PYTHONPATH=tools python3 - <<'PY'
-          import json
-          def checked(fn):
-              try:
-                  fn()
-              except SystemExit as exc:
-                  if getattr(exc.__context__,"code",0)==400:
-                      e=json.load(exc.__context__)
-                      print("Result validation",e.get("code"),str(e.get("errors",e.get("message")))[:650])
-                  raise
-          from layout import api, BASE, PATH, lookup
-          def configure():
-              path=BASE+"/onboarding"
-              old=api(path)
-              channels=api(PATH)
-              def ids(names):
-                  return [lookup(channels,n)["id"] for n in names.split()]
-              defaults=ids("welcome rules announcements updates instructions introductions general discussion q-and-a just-chatting what-motorcycle-do-you-ride")
-              groups=[
-                  ("Join the breakfast debate","Pick a side. Waffles or pancakes?","waffles-vs-pancakes"),
-                  ("Design the display","Share renders, suggest features and vote.","renders member-renders interface got-an-idea suggestions polls"),
-                  ("Build RoundPlay","Meet contributors and explore hardware, software and CarPlay.","contributors breakthroughs carplay ride-command hardware software references"),
-                  ("Test a build","Compare bikes, share bench tests and report bugs.","compatibility bench-testing bug-reports"),
-                  ("Get help","Check known issues and ask for troubleshooting help.","troubleshooting known-issues troubleshooting-archive")]
-              options=[dict(id=str(i+1),title=t,description=d,channel_ids=ids(names),role_ids=[]) for i,(t,d,names) in enumerate(groups)]
-              prompt=dict(id="0",type=0,title="What would you like to do in RoundPlay?",single_select=False,required=False,in_onboarding=True,options=options[1:]+options[:1])
-              if not old["enabled"] and not old["prompts"] and not old["default_channel_ids"]:
-                  api(path,dict(enabled=True,mode=0,default_channel_ids=defaults,prompts=[prompt]),method="PUT")
-              live=api(path)
-              print("Result onboarding",live["enabled"],len(live["default_channel_ids"]),len(live["prompts"]))
-              assert live["enabled"] and set(live["default_channel_ids"])==set(defaults)
-              q,=live["prompts"]
-              assert not q["required"] and not q["single_select"] and q["in_onboarding"] and q["title"]==prompt["title"]
-              def selections(opts):
-                  return {o["title"]:set(o["channel_ids"]) for o in opts}
-              assert selections(q["options"])==selections(options) and not any(o["role_ids"] for o in q["options"])
-              print("Verified native onboarding and five optional channel choices without roles")
-          checked(configure)
-          PY
+          MODE: ${{ inputs.mode }}
+        run: python3 tools/discord_setup.py "$MODE"
