@@ -1,0 +1,30 @@
+name: RoundPlay Discord setup
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Preview changes or add missing items
+        required: true
+        default: preview
+        type: choice
+        options: [preview, apply]
+permissions:
+  contents: read
+concurrency:
+  group: roundplay-discord
+  cancel-in-progress: false
+jobs:
+  setup:
+    if: github.ref == 'refs/heads/main' && github.actor_id == '107582599'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tools
+      - name: Configure RoundPlay
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          MODE: ${{ inputs.mode }}
+        run: python3 tools/discord_setup.py "$MODE"
