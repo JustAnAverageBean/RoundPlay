@@ -1,8 +1,13 @@
 name: RoundPlay Discord setup
 on:
-  push:
-    branches: [main]
-    paths: [.github/workflows/discord.yml]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Preview changes or add missing items
+        required: true
+        default: preview
+        type: choice
+        options: [preview, apply]
 permissions:
   contents: read
 concurrency:
@@ -21,19 +26,5 @@ jobs:
       - name: Configure RoundPlay
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
-        run: |
-          PYTHONPATH=tools python3 - <<'PY'
-          from discord_setup import api,BASE,GUILD,LAYOUT
-          from community import PAGES
-          known=set(sum(LAYOUT.values(),()))|set(PAGES)|{'references','updates','admins','member-renders','got-an-idea'}
-          bot=api('/users/@me')['id']
-          roles=api(BASE+'/roles')
-          mine=api(BASE+'/members/'+bot)['roles']
-          for r in roles:
-              if r['id']==GUILD or r['id'] in mine: print('Audit', 'everyone' if r['id']==GUILD else 'bot',r['permissions'])
-          channels=api(BASE+'/channels')
-          for c in channels:
-              if c['name'] in known or c['name'] in LAYOUT:
-                  print('Audit',c['name'],c['type'], [(o['id']==GUILD,o['allow'],o['deny']) for o in c['permission_overwrites']])
-          print('Audit other channel types', [c['type'] for c in channels if c['name'] not in known and c['name'] not in LAYOUT])
-          PY
+          MODE: ${{ inputs.mode }}
+        run: python3 tools/discord_setup.py "$MODE"
