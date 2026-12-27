@@ -29,5 +29,5 @@ jobs:
       - name: Configure RoundPlay
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
-          MODE: ${{ inputs.mode || 'apply' }}
+          MODE: ${{ inputs.mode || 'preview' }}
         run: python3 tools/discord_setup.py "$MODE"
