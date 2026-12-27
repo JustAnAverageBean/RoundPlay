@@ -120,3 +120,5 @@ def publish(call):
 
 if __name__ == "__main__":
     publish(api)
+    from channel_order import ensure_last
+    ensure_last(api)

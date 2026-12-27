@@ -1,0 +1,26 @@
+name: Keep breakfast last in Community
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 * * * *'
+  push:
+    branches: [main]
+    paths: [.github/workflows/channel-order.yml, tools/channel_order.py]
+permissions:
+  contents: read
+concurrency:
+  group: roundplay-discord
+  cancel-in-progress: false
+jobs:
+  order:
+    if: github.ref == 'refs/heads/main' && github.actor_id == '107582599'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tools > /dev/null
+      - run: python3 tools/channel_order.py
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}

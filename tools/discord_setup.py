@@ -41,7 +41,7 @@ def api(path, data=None, *, method=None):
     for _ in range(5):
         try:
             with urlopen(req, timeout=20) as response:
-                return json.load(response)
+                return None if response.status == 204 else json.load(response)
         except HTTPError as exc:
             if exc.code != 429:
                 raise SystemExit(f"Discord HTTP {exc.code} for {path.split('?')[0]}. Check the bot installation and permissions.") from None
@@ -99,3 +99,6 @@ if __name__ == "__main__":
     if not os.getenv("DISCORD_BOT_TOKEN"):
         sys.exit("Add DISCORD_BOT_TOKEN as an Actions secret.")
     setup(api, sys.argv[1:] == ["apply"])
+    if sys.argv[1:] == ["apply"]:
+        from channel_order import ensure_last
+        ensure_last(api)
