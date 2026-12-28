@@ -1,13 +1,8 @@
 name: RoundPlay Discord setup
 on:
-  workflow_dispatch:
-    inputs:
-      mode:
-        description: Preview changes or add missing items
-        required: true
-        default: preview
-        type: choice
-        options: [preview, apply]
+  push:
+    branches: [main]
+    paths: [.github/workflows/discord.yml]
 permissions:
   contents: read
 concurrency:
@@ -22,9 +17,25 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: python3 -m unittest discover -s tools
+      - run: python3 -m unittest discover -s tools >/dev/null
       - name: Configure RoundPlay
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
-          MODE: ${{ inputs.mode }}
-        run: python3 tools/discord_setup.py "$MODE"
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          from discord_setup import api,BASE,GUILD
+          me=api('/users/@me')
+          if not me['bot'] or me['id']!='1586585960844496918':
+              raise SystemExit('Unexpected app')
+          owned=api(BASE+'/members/'+me['id'])['roles']
+          direct=everyone=0
+          for r in api(BASE+'/roles'):
+              if r['id'] in owned: direct |= int(r['permissions'])
+              if r['id']==GUILD: everyone=int(r['permissions'])
+          effective=direct|everyone
+          expected=sum(1<<b for b in [10,4,28,11,38,35,14,15,6,13,51,34,16,49])
+          def bits(x): return [i for i in range(64) if x & (1<<i)]
+          print('Result elevated server access',bool(effective & 40))
+          print('Result missing direct',bits(expected & ~direct),'extra direct',bits(direct & ~expected))
+          print('Result missing combined',bits(expected & ~effective),'extra combined',bits(effective & ~expected))
+          PY
